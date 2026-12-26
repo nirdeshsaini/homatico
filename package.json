@@ -1,0 +1,11 @@
+{
+  "name": "homatico",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Source and build of homatico.com",
+  "scripts": { "build": "node build.js" },
+  "dependencies": {
+    "node-html-parser": "^6.1.13",
+    "turndown": "^7.2.5"
+  }
+}

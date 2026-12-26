@@ -1,0 +1,45 @@
+name: Build and publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check the build
+        run: |
+          node --check site/assets/js/app.js
+          php -l site/mcp.php
+          php -l blog-sync/sync.php
+          test "$(find site -name index.html | wc -l)" -ge 30
+      - name: Put the build on the live branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q --depth 1 origin live; then
+            git worktree add -q -B live ../live FETCH_HEAD
+          else
+            git worktree add -q --detach ../live
+            git -C ../live checkout -q --orphan live
+          fi
+          git -C ../live rm -rqf --ignore-unmatch .
+          mkdir -p ../live
+          cp -r site blog-sync ../live/
+          cd ../live
+          git add -Af .
+          git diff --cached --quiet && { echo "Nothing changed."; exit 0; }
+          git commit -qm "Build of ${GITHUB_SHA}"
+          git push origin live

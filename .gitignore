@@ -1,4 +1,5 @@
 node_modules/
 *.zip
-blog-sync/sync.lock
-blog-sync/last-run.txt
+# built by GitHub, published on the "live" branch
+/site/
+/blog-sync/

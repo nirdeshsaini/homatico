@@ -16,6 +16,7 @@ cd "$HERE"
 exec 9>lock; flock -n 9 || exit 0
 [ ! -e paused ] || exit 0
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a deploy.log; }
+trap 'code=$?; [ $code = 0 ] || log "Run ended with an error (exit $code)."' EXIT
 
 new=$(timeout 60 git ls-remote "$REPO" refs/heads/live | cut -f1) || { log "GitHub could not be reached; trying again later."; exit 1; }
 [[ "$new" =~ ^[0-9a-f]{40}$ ]] || { log "The live branch was not found."; exit 1; }
@@ -43,12 +44,15 @@ publish() { # $1 = build to publish, $2 = build it replaces
   rsync -rc "$1/blog-sync/" "$SYNC/"
   if [ -d "$2/site" ]; then
     # Files the previous build had and this one does not.
-    comm -23 <(cd "$2/site" && find . -type f | LC_ALL=C sort) <(cd "$1/site" && find . -type f | LC_ALL=C sort) |
+    # Plain files, not <(...): cron on this server has no /dev/fd.
+    (cd "$2/site" && find . -type f | LC_ALL=C sort) > files-before
+    (cd "$1/site" && find . -type f | LC_ALL=C sort) > files-after
+    LC_ALL=C comm -23 files-before files-after > files-gone
     while IFS= read -r f; do
       case "$f" in ./images/*) continue ;; esac
       rm -f -- "${ROOT:?}/${f:?}"
       rmdir --ignore-fail-on-non-empty -- "$(dirname "${ROOT:?}/${f:?}")" 2>/dev/null || true
-    done
+    done < files-gone
   fi
   for f in 1 2 3; do
     out=$("$PHP" "$SYNC/sync.php" $SYNC_ARGS 2>&1) || true

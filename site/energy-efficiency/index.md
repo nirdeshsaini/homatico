@@ -8,9 +8,9 @@ Integrated technology designed for smarter, safer and more efficient spaces.
 
 Explore specialist solutions designed to work together.
 
-- [Motion Sensor - Energy Efficency](https://homatico.com/motion-sensor-energy-efficency-homatico/)
+- [Motion Sensor - Energy Efficiency](https://homatico.com/motion-sensor-energy-efficency-homatico/)
 - [Lighting - Energy Efficiency](https://homatico.com/lighting-energy-efficiency-homatico/)
-- [Hvac Automation - Energy Efficency](https://homatico.com/hvac-automation-energy-efficency-homatico/)
+- [Hvac Automation - Energy Efficiency](https://homatico.com/hvac-automation-energy-efficency-homatico/)
 
 ---
 
